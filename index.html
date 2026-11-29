@@ -177,10 +177,23 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);ove
 .day-map{height:230px;width:100%}
 #ov-map{height:400px;border-radius:var(--r);overflow:hidden;border:1px solid var(--border);box-shadow:var(--sh)}
 .ov-map-wrap{position:relative}
+.ov-map-box{position:relative}
+.map-toggles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mt-chip{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:20px;border:1.5px solid var(--border);background:white;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--dark);min-height:34px}
+.mt-chip .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.mt-chip.off{opacity:.45;text-decoration:line-through}
+.ov-map-wrap.fullscreen{display:flex;flex-direction:column}
+.ov-map-wrap.fullscreen .map-toggles{margin:0;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;background:white;border-bottom:1px solid var(--border)}
+.ov-map-wrap.fullscreen .ov-map-box{flex:1;min-height:0;display:flex;flex-direction:column}
+.hotel-card{display:flex;align-items:center;gap:10px;background:white;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+.move-col{display:flex;flex-direction:column;gap:1px}
+.btn-icon.mv{width:28px;height:18px;font-size:.62rem}
+.btn-icon.mv:disabled{opacity:.25;cursor:default}
+.leg-dist{color:var(--navy);font-weight:600}
 .map-fs-btn{position:absolute;top:10px;right:10px;z-index:1001;background:white;color:var(--navy);border:2px solid rgba(0,0,0,.2);border-radius:8px;padding:7px 11px;font-size:.8rem;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .ov-map-wrap.fullscreen{position:fixed;inset:0;z-index:1500;background:white}
 .ov-map-wrap.fullscreen #ov-map{height:100%;border-radius:0;border:none}
-.ov-map-wrap.fullscreen .map-fs-btn{top:calc(10px + env(safe-area-inset-top,0px))}
+.ov-map-wrap.fullscreen .ov-map-box #ov-map{flex:1;height:auto;min-height:0}
 body.map-fs-open{overflow:hidden}
 .map-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
 .leg-item{background:white;border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:.72rem;display:flex;align-items:center;gap:5px}
@@ -305,7 +318,7 @@ body.map-fs-open{overflow:hidden}
     <span class="badge badge-veg">🌿 Alex</span>
     <span class="badge badge-meat">🥩 Steffi</span>
     <span class="badge badge-veg">🌿 Pinon</span>
-    <span class="badge badge-meat">🥩 Lily</span>
+    <span class="badge badge-veg">🌿 Lily</span>
   </div>
 </div>
 
@@ -326,7 +339,7 @@ body.map-fs-open{overflow:hidden}
   <div class="stat-grid">
     <div class="stat-card sc-navy"><div class="num">3</div><div class="lbl">Nächte London</div></div>
     <div class="stat-card sc-red"><div class="num">4</div><div class="lbl">Reisende</div></div>
-    <div class="stat-card sc-green"><div class="num">2/4</div><div class="lbl">Vegetarisch 🌿</div></div>
+    <div class="stat-card sc-green"><div class="num">3/4</div><div class="lbl">Vegetarisch 🌿</div></div>
     <div class="stat-card sc-teal"><div class="num">∞</div><div class="lbl">Pints 🍺</div></div>
   </div>
   <div class="hotel-box"><h4>🏨 Hotel-Empfehlung</h4><p><strong>Leicester House Hotel</strong> – direkt am Leicester Square, alles fußläufig.<br>Alternativ: <strong>Mimi's Hotel Soho</strong> – stylisher, eigene Bar.</p></div>
@@ -356,13 +369,14 @@ body.map-fs-open{overflow:hidden}
       <button class="export-btn export-btn-csv" onclick="exportCSV()">⬇️ CSV herunterladen</button>
     </div>
   </div>
+  <div id="hotel-card"></div>
   <div id="days-list"></div>
 </div></div>
 
 <!-- MAP VIEW -->
 <div class="view" id="view-mapview"><div class="content">
-  <div class="section-header"><div><h2>Alle Orte 📍</h2><p>Alle Planer-Aktivitäten auf der Karte.</p></div></div>
-  <div class="ov-map-wrap" id="ov-map-wrap"><div id="ov-map"></div><button class="map-fs-btn" id="map-fs-btn" onclick="toggleMapFullscreen()">⛶ Vollbild</button></div>
+  <div class="section-header"><div><h2>Alle Orte 📍</h2><p>Tage & rote Bus-Linie ein- und ausblenden.</p></div></div>
+  <div class="ov-map-wrap" id="ov-map-wrap"><div class="map-toggles" id="map-toggles"></div><div class="ov-map-box"><div id="ov-map"></div><button class="map-fs-btn" id="map-fs-btn" onclick="toggleMapFullscreen()">⛶ Vollbild</button></div></div>
   <div class="map-legend" id="map-legend"></div>
 </div></div>
 
@@ -373,9 +387,9 @@ body.map-fs-open{overflow:hidden}
   <ul class="checklist">
     <li><div class="chk" style="background:var(--purple)"></div><span><strong>Sky Garden vorbuchen</strong> – kostenlos, 3 Wochen Vorlauf → skygarden.london</span></li>
     <li><div class="chk" style="background:var(--red)"></div><span><strong>Tower of London vorbuchen</strong> – Warteschlange & Geld sparen → hrp.org.uk</span></li>
-    <li><div class="chk" style="background:var(--green)"></div><span><strong>Bubala & Mallow reservieren</strong> – spontan oft ausgebucht!</span></li>
+    <li><div class="chk" style="background:var(--green)"></div><span><strong>Hop-on Hop-off Tickets</strong> (Rote Linie, The Original Tour) vorab online kaufen – erster Bus 09:00, letzter 16:00.</span></li>
     <li><div class="chk" style="background:var(--teal)"></div><span><strong>Oyster Card</strong> am Flughafen oder einfach Bankkarte nutzen.</span></li>
-    <li><div class="chk" style="background:var(--gold)"></div><span><strong>Borough Market</strong> – Samstags ab 9 Uhr.</span></li>
+    <li><div class="chk" style="background:var(--gold)"></div><span><strong>„Baby on Board“-Anstecker</strong> – gratis bei TfL (Bahnhofspersonal oder online), damit man in Bahn & Bus einen Sitzplatz angeboten bekommt.</span></li>
     <li><div class="chk" style="background:var(--navy)"></div><span><strong>Wechselkurs</strong> – £1 ≈ €1.20. London ist teuer.</span></li>
     <li><div class="chk" style="background:var(--pink)"></div><span><strong>Wetter</strong> – immer eine Jacke. <em>Immer.</em></span></li>
     <li><div class="chk" style="background:var(--teal)"></div><span><strong>Wachablösung</strong> – Sonntags ca. 10 Uhr, früh ankommen!</span></li>
@@ -423,11 +437,11 @@ body.map-fs-open{overflow:hidden}
         </div>
       </div>
       <div class="fg"><label>Adresse</label><input id="f-pa" type="text" placeholder="Wird automatisch befüllt…" autocomplete="off"></div>
-      <div class="row2">
+      <div class="row2" id="f-row-time">
         <div class="fg"><label>Von</label><input id="f-pf" type="time"></div>
         <div class="fg"><label>Bis</label><input id="f-pt" type="time"></div>
       </div>
-      <div class="fg">
+      <div class="fg" id="f-row-cat">
         <label>Kategorie</label>
         <div class="chips" id="chips-cat">
           <div class="chip on" data-v="🏛️ Sehenswürdigkeit">🏛️ Sehensw.</div>
@@ -440,7 +454,7 @@ body.map-fs-open{overflow:hidden}
           <div class="chip" data-v="🚇 Transport">🚇 Transport</div>
         </div>
       </div>
-      <div class="fg"><label>Notiz (optional)</label><input id="f-pnote" type="text" placeholder="Tickets, Reservierung..."></div>
+      <div class="fg" id="f-row-note"><label>Notiz (optional)</label><input id="f-pnote" type="text" placeholder="Tickets, Reservierung..."></div>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost btn-sm" onclick="closeModal('m-place')">Abbrechen</button>
@@ -451,7 +465,8 @@ body.map-fs-open{overflow:hidden}
 
 <script>
 const CONFIG={GITHUB_USER:'Hulkoboom',GITHUB_REPO:'London-trip',DATA_FILE:'data.json',PIN:'258456'};
-let token=null,state={days:[],profiles:[]},fileSha=null,saveTimer=null;
+const DEFAULT_HOTEL={name:'Hotel (Leicester Square)',address:'Leicester Square, London WC2H 7LU',lat:51.5103,lng:-0.1301};
+let token=null,state={days:[],profiles:[],hotel:{...DEFAULT_HOTEL}},fileSha=null,saveTimer=null;
 const ovMapState={init:false,map:null},dayMaps={};
 
 // DEFAULT PLAN
@@ -483,7 +498,7 @@ const DEFAULT_PLAN={days:[
     {id:"mon-3",name:"Mittagessen: Govinda's Soho",address:"9 Soho St, London W1D 3DL",from:"13:00",to:"14:30",note:"Vegane Thali ca. £11. ⭐ 4.8",category:"🍽️ Restaurant",lat:51.5155,lng:-0.1318},
     {id:"mon-4",name:"Heathrow Abflug",address:"Heathrow Airport, London TW6",from:"15:00",to:"",note:"2,5 Stunden vor Abflug!",category:"🚇 Transport",lat:51.4700,lng:-0.4543}
   ]}
-],profiles:[]};
+],profiles:[],hotel:{...DEFAULT_HOTEL}};
 
 // ── AUTOCOMPLETE ──────────────────────────────────────────
 let acTimer=null,currentLat=51.5074,currentLng=-0.1278,acSelected=false;
@@ -586,8 +601,9 @@ async function loadData(){
     if(r.status===404){state=JSON.parse(JSON.stringify(DEFAULT_PLAN));await pushData();setSyncStatus('ok','Bereit');return;}
     if(!r.ok)throw new Error(r.status);
     const d=await r.json();fileSha=d.sha;
-    const loaded=JSON.parse(atob(d.content.replace(/\n/g,'')));
+    const loaded=JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
     state.profiles=loaded.profiles||[];
+    state.hotel=loaded.hotel&&loaded.hotel.lat?loaded.hotel:{...DEFAULT_HOTEL};
     state.days=Array.isArray(loaded.days)?loaded.days:JSON.parse(JSON.stringify(DEFAULT_PLAN.days));
     setSyncStatus('ok','Geladen');
   }catch(e){setSyncStatus('err','Ladefehler');toast('⚠️ GitHub-Verbindung fehlgeschlagen!');}
@@ -631,6 +647,20 @@ function fmtDate(s){if(!s)return'';const[y,m,d]=s.split('-');const mo=['Jan','Fe
 const COLORS=['#E8192C','#0A2463','#F5A623','#1B9A4E','#0096A0','#7B2FBE','#E84393'];
 const CAT_EM={'🏛️ Sehenswürdigkeit':'🏛️','🍽️ Restaurant':'🍽️','🍺 Pub':'🍺','🛍️ Shopping':'🛍️','🌿 Park':'🌿','🎭 Kultur':'🎭','🏨 Hotel':'🏨','🚇 Transport':'🚇'};
 function ce(cat){return CAT_EM[cat]||'📍';}
+function distM(a,b){const r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLn=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLn/2)**2;return 2*6371000*Math.asin(Math.sqrt(h));}
+function fmtDist(m){return m<1000?`${Math.round(m/10)*10} m`:`${(m/1000).toFixed(1).replace('.',',')} km`;}
+function hasHotel(){return state.hotel&&state.hotel.lat&&state.hotel.lng;}
+// Luftlinie zum vorherigen Punkt (erster Punkt: vom Hotel)
+function legInfo(day,idx){
+  const p=day.places[idx];if(!p||!p.lat)return'';
+  let prev=null;for(let j=idx-1;j>=0;j--){if(day.places[j].lat){prev=day.places[j];break;}}
+  const lbl=prev?'vom vorherigen Punkt':'vom Hotel';
+  if(!prev){if(!hasHotel())return'';prev=state.hotel;}
+  const m=distM(prev,p);if(m<30)return'';
+  return`📏 ${fmtDist(m)} ${lbl} (Luftlinie)`;
+}
+// Startet die Route am Hotel, außer der erste Punkt ist weit weg (z.B. Flughafen)
+function startsAtHotel(pts){return hasHotel()&&pts.length&&distM(state.hotel,pts[0])<5000;}
 
 // DAYS
 let eDayId=null;
@@ -641,12 +671,23 @@ function deleteDay(id){if(!confirm('Tag wirklich löschen?'))return;state.days=s
 // PLACES
 let ePlaceId=null,curDay=null;
 function openPlaceModal(dayId,placeId=null){
-  curDay=dayId;ePlaceId=placeId;
+  curDay=dayId;ePlaceId=placeId;setHotelMode(false);
   document.getElementById('m-place-h').textContent=placeId?'Aktivität bearbeiten':'Aktivität hinzufügen';
   document.getElementById('ac-drop').classList.remove('open');
   acSelected=false;currentLat=51.5074;currentLng=-0.1278;
   if(placeId){const p=state.days.find(d=>d.id===dayId).places.find(p=>p.id===placeId);document.getElementById('f-pn').value=p.name;document.getElementById('f-pa').value=p.address||'';document.getElementById('f-pf').value=p.from||'';document.getElementById('f-pt').value=p.to||'';document.getElementById('f-pnote').value=p.note||'';setChip('chips-cat',p.category||'🏛️ Sehenswürdigkeit');currentLat=p.lat||51.5074;currentLng=p.lng||-0.1278;acSelected=true;}
   else{document.getElementById('f-pn').value='';document.getElementById('f-pa').value='';document.getElementById('f-pf').value='';document.getElementById('f-pt').value='';document.getElementById('f-pnote').value='';setChip('chips-cat','🏛️ Sehenswürdigkeit');}
+  openModal('m-place');setTimeout(()=>document.getElementById('f-pn').focus(),220);
+}
+function setHotelMode(on){['f-row-time','f-row-cat','f-row-note'].forEach(id=>document.getElementById(id).style.display=on?'none':'');}
+let hotelAddr0='';
+function openHotelModal(){
+  curDay='__hotel__';ePlaceId=null;setHotelMode(true);
+  const h=state.hotel||DEFAULT_HOTEL;
+  document.getElementById('m-place-h').textContent='🏨 Hotel festlegen';
+  document.getElementById('ac-drop').classList.remove('open');
+  document.getElementById('f-pn').value=h.name||'';document.getElementById('f-pa').value=h.address||'';hotelAddr0=h.address||'';
+  acSelected=false;currentLat=h.lat;currentLng=h.lng;
   openModal('m-place');setTimeout(()=>document.getElementById('f-pn').focus(),220);
 }
 async function savePlace(){
@@ -655,13 +696,21 @@ async function savePlace(){
   const address=document.getElementById('f-pa').value.trim();
   const btn=document.getElementById('btn-sp');btn.textContent='⏳';btn.disabled=true;
   let lat=currentLat,lng=currentLng;
-  if(!acSelected&&address){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address+', London')}&format=json&limit=1`);const d=await r.json();if(d[0]){lat=+d[0].lat;lng=+d[0].lon;}}catch(e){}}
+  if(!acSelected&&address&&!(curDay==='__hotel__'&&address===hotelAddr0)){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address+', London')}&format=json&limit=1`);const d=await r.json();if(d[0]){lat=+d[0].lat;lng=+d[0].lon;}}catch(e){}}
   btn.textContent='Speichern';btn.disabled=false;
+  if(curDay==='__hotel__'){state.hotel={name,address,lat,lng};closeModal('m-place');renderDays();scheduleSave();if(ovMapState.init)initOvMap();toast('🏨 Hotel gespeichert');return;}
   const data={name,address,from:document.getElementById('f-pf').value,to:document.getElementById('f-pt').value,note:document.getElementById('f-pnote').value.trim(),category:chipVal('chips-cat'),lat,lng};
   const day=state.days.find(d=>d.id===curDay);
   if(ePlaceId){Object.assign(day.places.find(p=>p.id===ePlaceId),data);}else day.places.push({id:uid(),...data});
   closeModal('m-place');renderDays();scheduleSave();if(dayMaps[curDay])refreshDayMap(curDay);
   toast(ePlaceId?'✏️ Aktivität aktualisiert':'📍 Aktivität hinzugefügt');
+}
+function movePlace(dayId,placeId,dir){
+  const day=state.days.find(d=>d.id===dayId);if(!day)return;
+  const i=day.places.findIndex(p=>p.id===placeId),j=i+dir;
+  if(i<0||j<0||j>=day.places.length)return;
+  [day.places[i],day.places[j]]=[day.places[j],day.places[i]];
+  renderDays();scheduleSave();
 }
 function deletePlace(dayId,placeId){state.days.find(d=>d.id===dayId).places=state.days.find(d=>d.id===dayId).places.filter(p=>p.id!==placeId);renderDays();scheduleSave();toast('🗑️ Aktivität gelöscht');}
 
@@ -698,6 +747,7 @@ function openInGoogleMaps(dayId){
   if(!day||!day.places.length){toast('⚠️ Keine Orte in diesem Tag.');return;}
   const pts=day.places.filter(p=>p.lat&&p.lng);
   if(!pts.length){toast('⚠️ Keine Koordinaten vorhanden.');return;}
+  if(startsAtHotel(pts))pts.unshift(state.hotel);
   if(pts.length===1){window.open(`https://www.google.com/maps/search/?api=1&query=${pts[0].lat},${pts[0].lng}`,'_blank');return;}
   const origin=`${pts[0].lat},${pts[0].lng}`;
   const dest=`${pts[pts.length-1].lat},${pts[pts.length-1].lng}`;
@@ -747,12 +797,13 @@ function renderPlan(){
     const sc=STRIPE_COLS[i%STRIPE_COLS.length];
     const tc=TEXT_COLS[i%TEXT_COLS.length];
     const col=COLORS[i%COLORS.length];
-    const places=day.places.map(p=>`
+    const places=day.places.map((p,pi)=>`
       <div class="card">
         <div class="card-stripe ${sc}"></div>
         <div class="card-inner">
           ${p.from?`<div class="card-time ${tc}">${p.from}${p.to?' – '+p.to:''}</div>`:''}
           <h4>${ce(p.category)} ${esc(p.name)}</h4>
+          ${legInfo(day,pi)?`<p class="card-desc leg-dist">${legInfo(day,pi)}</p>`:''}
           ${p.address||p.note?`<p class="card-desc">${p.address?`📍 ${esc(p.address)}`:''}${p.address&&p.note?'<br>':''}${p.note?`💬 ${esc(p.note)}`:''}</p>`:''}
         </div>
       </div>`).join('');
@@ -782,6 +833,11 @@ function showPlanDay(id,btn){
 function renderDays(){
   renderOverview();
   renderPlan();
+  const h=state.hotel||DEFAULT_HOTEL;
+  document.getElementById('hotel-card').innerHTML=`<div class="hotel-card"><div class="place-icon">🏨</div><div class="place-info"><div class="place-name">${esc(h.name)}</div><div class="place-meta">${h.address?`<span>📍 ${esc(h.address)}</span>`:''}<span>Startpunkt für Karten & Routen</span></div></div><button class="btn-icon" title="Hotel ändern" onclick="openHotelModal()">✏️</button></div>`;
+  // Offene Tageskarten merken und alte Leaflet-Instanzen entfernen (DOM wird neu gebaut)
+  const openMaps=Object.keys(dayMaps).filter(id=>document.getElementById('dw-'+id)?.classList.contains('open'));
+  Object.keys(dayMaps).forEach(id=>{dayMaps[id].remove();delete dayMaps[id];});
   const el=document.getElementById('days-list');
   if(!state.days.length){el.innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--muted)"><div style="font-size:2.5rem;margin-bottom:12px">📅</div><p>Noch keine Tage.<br>Tippe auf "+ Tag" um loszulegen.</p></div>`;return;}
   el.innerHTML=state.days.map((day,i)=>{
@@ -801,7 +857,7 @@ function renderDays(){
       </div>
       <div class="day-body">
         ${day.note?`<div class="day-note">${esc(day.note)}</div>`:''}
-        <div class="places">${day.places.map(p=>`
+        <div class="places">${day.places.map((p,pi)=>`
           <div class="place-row">
             <div class="place-icon">${ce(p.category)}</div>
             <div class="place-info">
@@ -810,9 +866,14 @@ function renderDays(){
                 ${p.address?`<span>📍 ${esc(p.address)}</span>`:''}
                 ${p.from?`<span class="time-badge">🕐 ${p.from}${p.to?' – '+p.to:''}</span>`:''}
                 ${p.note?`<span>💬 ${esc(p.note)}</span>`:''}
+                ${legInfo(day,pi)?`<span class="leg-dist">${legInfo(day,pi)}</span>`:''}
               </div>
             </div>
             <div class="place-acts">
+              <div class="move-col">
+                <button class="btn-icon mv" title="Nach oben" onclick="movePlace('${day.id}','${p.id}',-1)" ${pi===0?'disabled':''}>▲</button>
+                <button class="btn-icon mv" title="Nach unten" onclick="movePlace('${day.id}','${p.id}',1)" ${pi===day.places.length-1?'disabled':''}>▼</button>
+              </div>
               <button class="btn-icon" onclick="openPlaceModal('${day.id}','${p.id}')">✏️</button>
               <button class="btn-icon del" onclick="deletePlace('${day.id}','${p.id}')">🗑️</button>
             </div>
@@ -827,9 +888,30 @@ function renderDays(){
       </div>
     </div>`;
   }).join('');
+  openMaps.forEach(id=>{const w=document.getElementById('dw-'+id);if(w){w.classList.add('open');setTimeout(()=>initDayMap(id),50);}});
 }
 
 // MAPS
+function hotelIcon(){return L.divIcon({html:`<div style="background:#F5A623;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.4)">🏨</div>`,iconSize:[34,34],iconAnchor:[17,17],className:''});}
+function addHotelMarker(m){if(!hasHotel())return null;const h=state.hotel;L.marker([h.lat,h.lng],{icon:hotelIcon(),zIndexOffset:1000}).addTo(m).bindPopup(`<strong>🏨 ${esc(h.name)}</strong>${h.address?`<br><small>${esc(h.address)}</small>`:''}`,{maxWidth:220});return[h.lat,h.lng];}
+// Rote Linie – The Original Tour (Haltestellen laut theoriginaltour.com, Positionen per Postleitzahl)
+const RED_STOPS=[
+  ['1','Coventry Street (Leicester Square)',51.5106,-0.13185],['26','Trafalgar Square / Pall Mall East',51.5083,-0.1302],
+  ['27','Whitehall, Craig\'s Court',51.50702,-0.12712],['28','Whitehall, Banqueting House',51.50365,-0.12661],
+  ['29','Westminster Station / Parliament St',51.50117,-0.12517],['30','London Eye (Westminster Bridge Rd)',51.50099,-0.11826],
+  ['31','Waterloo Station, York Road',51.50349,-0.11564],['32','Covent Garden (One Aldwych)',51.51192,-0.11939],
+  ['33','St Paul\'s Cathedral, Ludgate Hill',51.51392,-0.10116],['34','London Bridge / Monument',51.50969,-0.08852],
+  ['54','Borough Market',51.50646,-0.08805],['35','Tooley Street (Unicorn Theatre)',51.5037,-0.08001],
+  ['36','Tower of London (Tower Gateway)',51.50865,-0.07689],['37','Temple (Temple Gardens)',51.51082,-0.11189],
+  ['38','Westminster Pier',51.50161,-0.12354],['47','Buckingham Palace (King\'s Gallery)',51.50101,-0.14156],
+  ['17','Victoria Station',51.49502,-0.14575],['18','Grosvenor Gardens',51.49641,-0.14635],
+  ['5','Hyde Park, Queen Elizabeth Gate',51.50341,-0.15184],['15','Marble Arch, Park Lane',51.5118,-0.1590],
+  ['16','Park Lane',51.5117,-0.15712],['55','Green Park Station',51.50709,-0.14268],['57','Piccadilly Circus',51.50966,-0.13618]
+];
+const mapVis=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('london_map_vis'))||{};}catch(e){}v.hidden=v.hidden||{};v.bus=!!v.bus;return v;})();
+function saveMapVis(){try{localStorage.setItem('london_map_vis',JSON.stringify(mapVis));}catch(e){}}
+function toggleMapDay(id){mapVis.hidden[id]=!mapVis.hidden[id];saveMapVis();initOvMap();}
+function toggleBusLine(){mapVis.bus=!mapVis.bus;saveMapVis();initOvMap();}
 function toggleDayMap(id){const w=document.getElementById('dw-'+id);w.classList.toggle('open');if(w.classList.contains('open'))setTimeout(()=>initDayMap(id),50);}
 function initDayMap(id){if(dayMaps[id]){refreshDayMap(id);return;}const m=L.map('dm-'+id,{scrollWheelZoom:false,tap:true}).setView([51.505,-0.09],13);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM'}).addTo(m);dayMaps[id]=m;refreshDayMap(id);}
 function refreshDayMap(id){
@@ -837,6 +919,9 @@ function refreshDayMap(id){
   m.eachLayer(l=>{if(l instanceof L.Marker||l instanceof L.Polyline)m.removeLayer(l);});
   const day=state.days.find(d=>d.id===id);if(!day)return;
   const bounds=[],coords=[];
+  const hp=addHotelMarker(m);
+  const dayPts=day.places.filter(p=>p.lat&&p.lng);
+  if(hp&&startsAtHotel(dayPts)){bounds.push(hp);coords.push(hp);}
   day.places.forEach((p,i)=>{if(!p.lat)return;bounds.push([p.lat,p.lng]);coords.push([p.lat,p.lng]);
     const icon=L.divIcon({html:`<div style="background:#0A2463;color:white;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,.3)">${i+1}</div>`,iconSize:[26,26],iconAnchor:[13,13],className:''});
     L.marker([p.lat,p.lng],{icon}).addTo(m).bindPopup(`<strong>${p.name}</strong>${p.address?`<br><small>${p.address}</small>`:''}${p.from?`<br>🕐 ${p.from}${p.to?' – '+p.to:''}`:''}`,{maxWidth:200});
@@ -850,16 +935,24 @@ function initOvMap(){
   const m=ovMapState.map;
   m.eachLayer(l=>{if(l instanceof L.Marker||l instanceof L.Polyline)m.removeLayer(l);});
   const legend=document.getElementById('map-legend');legend.innerHTML='';const all=[];
+  document.getElementById('map-toggles').innerHTML=state.days.map((day,di)=>`<button class="mt-chip${mapVis.hidden[day.id]?' off':''}" onclick="toggleMapDay('${day.id}')"><span class="dot" style="background:${COLORS[di%COLORS.length]}"></span>${esc(day.title.split('–')[0].trim())}</button>`).join('')
+    +`<button class="mt-chip${mapVis.bus?'':' off'}" onclick="toggleBusLine()"><span class="dot" style="background:#C8102E"></span>🚌 Rote Linie</button>`;
+  const hp=addHotelMarker(m);if(hp)all.push(hp);
+  if(mapVis.bus)RED_STOPS.forEach(([n,name,lat,lng])=>{all.push([lat,lng]);
+    const icon=L.divIcon({html:`<div style="background:#C8102E;color:white;min-width:24px;height:24px;padding:0 3px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,.35)">${n}</div>`,iconSize:[24,24],iconAnchor:[12,12],className:''});
+    L.marker([lat,lng],{icon}).addTo(m).bindPopup(`<strong>🚌 Stop ${n}</strong><br>${esc(name)}<br><small>Rote Linie · The Original Tour<br>09:00–16:00, alle 15–30 Min</small>`,{maxWidth:220});
+  });
   state.days.forEach((day,di)=>{
     const col=COLORS[di%COLORS.length];const coords=[];
+    if(mapVis.hidden[day.id])return;
+    const dp=day.places.filter(p=>p.lat&&p.lng);if(hp&&startsAtHotel(dp))coords.push(hp);
     day.places.forEach(p=>{if(!p.lat)return;all.push([p.lat,p.lng]);coords.push([p.lat,p.lng]);
       const icon=L.divIcon({html:`<div style="background:${col};color:white;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"><span style="transform:rotate(45deg);font-size:13px">${ce(p.category)}</span></div>`,iconSize:[28,28],iconAnchor:[14,28],className:''});
       L.marker([p.lat,p.lng],{icon}).addTo(m).bindPopup(`<strong>${p.name}</strong>${p.address?`<br><small>${p.address}</small>`:''}`,{maxWidth:200});
     });
     if(coords.length>1)L.polyline(coords,{color:col,weight:2.5,opacity:.6,dashArray:'6,5'}).addTo(m);
-    if(day.places.length)legend.innerHTML+=`<div class="leg-item"><div class="leg-dot" style="background:${col}"></div>${esc(day.title)}</div>`;
   });
-  if(all.length)m.fitBounds(all,{padding:[22,22]});
+  if(all.length>1)m.fitBounds(all,{padding:[22,22]});else if(all.length)m.setView(all[0],14);
   m.invalidateSize();
 }
 
