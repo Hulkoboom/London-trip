@@ -225,9 +225,9 @@
     }
   ],
   "hotel": {
-    "name": "Hotel (Leicester Square)",
-    "address": "Leicester Square, London WC2H 7LU",
-    "lat": 51.5103,
-    "lng": -0.1301
+    "name": "ABC Hyde Park Hotel",
+    "address": "ABC Hyde Park Hotel, 119 - 121, Sussex Gardens",
+    "lat": 51.5154053,
+    "lng": -0.1715818
   }
 }
