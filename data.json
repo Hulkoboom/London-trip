@@ -60,6 +60,17 @@
           "category": "🏨 Hotel",
           "lat": 51.5074,
           "lng": -0.1278
+        },
+        {
+          "id": "mx1zi4fxfev",
+          "name": "Seven Dials, London, Vereinigtes Königreich",
+          "address": "",
+          "from": "21:00",
+          "to": "00:00",
+          "note": "",
+          "category": "🎭 Kultur",
+          "lat": 51.5074,
+          "lng": -0.1278
         }
       ]
     },
