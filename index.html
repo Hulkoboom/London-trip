@@ -299,6 +299,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);ove
     <span class="badge badge-veg">🌿 Alex</span>
     <span class="badge badge-meat">🥩 Steffi</span>
     <span class="badge badge-veg">🌿 Pinon</span>
+    <span class="badge badge-meat">🥩 Lily</span>
   </div>
 </div>
 
@@ -318,13 +319,13 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);ove
   <div class="section-header"><div><h2>Euer Trip 🇬🇧</h2><p>Freitag rein, Montag raus – 3 Nächte London.</p></div></div>
   <div class="stat-grid">
     <div class="stat-card sc-navy"><div class="num">3</div><div class="lbl">Nächte London</div></div>
-    <div class="stat-card sc-red"><div class="num">3</div><div class="lbl">Reisende</div></div>
-    <div class="stat-card sc-green"><div class="num">2/3</div><div class="lbl">Vegetarisch 🌿</div></div>
+    <div class="stat-card sc-red"><div class="num">4</div><div class="lbl">Reisende</div></div>
+    <div class="stat-card sc-green"><div class="num">2/4</div><div class="lbl">Vegetarisch 🌿</div></div>
     <div class="stat-card sc-teal"><div class="num">∞</div><div class="lbl">Pints 🍺</div></div>
   </div>
   <div class="hotel-box"><h4>🏨 Hotel-Empfehlung</h4><p><strong>Leicester House Hotel</strong> – direkt am Leicester Square, alles fußläufig.<br>Alternativ: <strong>Mimi's Hotel Soho</strong> – stylisher, eigene Bar.</p></div>
   <div id="overview-days"></div>
-  <p class="footer-note">Made with ❤️ für <strong>Alex, Steffi & Pinon</strong></p>
+  <p class="footer-note">Made with ❤️ für <strong>Alex, Steffi, Pinon & Lily</strong></p>
 </div></div>
 
 <!-- DYNAMIC PLAN (rendered from state.days) -->
@@ -374,7 +375,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--dark);ove
     <li><div class="chk" style="background:var(--teal)"></div><span><strong>Wachablösung</strong> – Sonntags ca. 10 Uhr, früh ankommen!</span></li>
   </ul>
   <div class="tip-box tip-box-purple" data-icon="😄"><h4>Das wichtigste Wort</h4><p><strong>"Cheers"</strong> – Danke, Prost, Tschüss und Entschuldigung in einem. Einfach mitmachen. 🍺</p></div>
-  <p class="footer-note">Made with ❤️ für <strong>Alex, Steffi & Pinon</strong><br>Have a bloody good time! 🇬🇧</p>
+  <p class="footer-note">Made with ❤️ für <strong>Alex, Steffi, Pinon & Lily</strong><br>Have a bloody good time! 🇬🇧</p>
 </div></div>
 
 </div><!-- /app-body -->
@@ -668,7 +669,7 @@ function exportKML(){
     <description>${xmlEsc([p.address,p.from?(p.from+(p.to?' – '+p.to:'')):'',p.note,p.dayTitle].filter(Boolean).join(' | '))}</description>
     <Point><coordinates>${p.lng},${p.lat},0</coordinates></Point>
   </Placemark>`).join('\n');
-  const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n  <name>London Trip 🇬🇧</name>\n  <description>Reiseplan für Alex, Steffi &amp; Pinon</description>\n${pm}\n</Document>\n</kml>`;
+  const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document>\n  <name>London Trip 🇬🇧</name>\n  <description>Reiseplan für Alex, Steffi, Pinon &amp; Lily</description>\n${pm}\n</Document>\n</kml>`;
   download('london-trip.kml',kml,'application/vnd.google-earth.kml+xml');
   toast('✅ KML heruntergeladen!');
 }
