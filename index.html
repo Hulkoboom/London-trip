@@ -238,7 +238,8 @@ body.map-fs-open{overflow:hidden}
 .ac-name{font-weight:700;font-size:.86rem;color:var(--dark);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-addr{font-size:.70rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
 .ac-loading{padding:15px;text-align:center;color:var(--muted);font-size:.82rem}
-.ac-footer{padding:6px 13px;font-size:.64rem;color:var(--muted);border-top:1px solid var(--border);text-align:right}
+.ac-footer{padding:6px 13px;font-size:.64rem;color:var(--muted);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ac-close{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:.72rem;font-weight:700;color:var(--dark);cursor:pointer;font-family:'DM Sans',sans-serif}
 
 /* CHIPS */
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -432,11 +433,11 @@ body.map-fs-open{overflow:hidden}
                  placeholder="z.B. Tower of London eingeben…"
                  autocomplete="off" autocorrect="off" spellcheck="false"
                  oninput="onAcInput(this.value)"
-                 onfocus="if(this.value.length>1)onAcInput(this.value)">
+                 onkeydown="if(event.key==='Escape'||event.key==='Tab')closeAc()">
           <div class="ac-drop" id="ac-drop"></div>
         </div>
       </div>
-      <div class="fg"><label>Adresse</label><input id="f-pa" type="text" placeholder="Wird automatisch befüllt…" autocomplete="off"></div>
+      <div class="fg"><label>Adresse</label><input id="f-pa" type="text" placeholder="Wird automatisch befüllt…" autocomplete="off" onfocus="closeAc()"></div>
       <div class="row2" id="f-row-time">
         <div class="fg"><label>Von</label><input id="f-pf" type="time"></div>
         <div class="fg"><label>Bis</label><input id="f-pt" type="time"></div>
@@ -506,6 +507,8 @@ const TYPE_CAT={restaurant:'🍽️ Restaurant',cafe:'🍽️ Restaurant',fast_f
 function getCat(t=''){for(const k of Object.keys(TYPE_CAT)){if(t.toLowerCase().includes(k))return TYPE_CAT[k];}return'🏛️ Sehenswürdigkeit';}
 function getSugIco(t=''){const m={restaurant:'🍽️',cafe:'☕',bar:'🍺',pub:'🍺',hotel:'🏨',museum:'🏛️',park:'🌿',shop:'🛍️',cinema:'🎬',theatre:'🎭',station:'🚇',subway:'🚇',church:'⛪',tourist_attraction:'🏛️',historic:'🏛️',gallery:'🎨',bridge:'🌉',garden:'🌿',airport:'✈️'};for(const k of Object.keys(m)){if(t.toLowerCase().includes(k))return m[k];}return'📍';}
 
+function closeAc(){clearTimeout(acTimer);const dd=document.getElementById('ac-drop');if(dd){dd.classList.remove('open');dd.innerHTML='';}}
+function AC_FOOTER(src){return`<div class="ac-footer"><span>${src}</span><button type="button" class="ac-close" onclick="closeAc()">✕ Schließen</button></div>`;}
 function onAcInput(val){
   acSelected=false;
   clearTimeout(acTimer);
@@ -522,7 +525,7 @@ async function doAcSearch(q){
     const url=`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q+', London')}&format=json&limit=7&addressdetails=1&namedetails=1&extratags=1&accept-language=de`;
     const res=await fetch(url);
     const data=await res.json();
-    if(!data.length){dd.innerHTML='<div class="ac-loading">Keine Ergebnisse – andere Schreibweise?</div><div class="ac-footer">OpenStreetMap</div>';return;}
+    if(!data.length){dd.innerHTML='<div class="ac-loading">Keine Ergebnisse – andere Schreibweise?</div>'+AC_FOOTER('OpenStreetMap');clearTimeout(acTimer);acTimer=setTimeout(closeAc,2500);return;}
     dd.innerHTML=data.map((p,i)=>{
       const name=p.namedetails?.name||p.display_name.split(',')[0];
       const addrParts=p.display_name.split(',');
@@ -534,9 +537,9 @@ async function doAcSearch(q){
         <div class="ac-ico">${ico}</div>
         <div style="flex:1;min-width:0"><div class="ac-name">${esc(name)}</div><div class="ac-addr">${esc(addr)}</div></div>
       </div>`;
-    }).join('')+'<div class="ac-footer">🔍 OpenStreetMap / Nominatim</div>';
+    }).join('')+AC_FOOTER('🔍 OpenStreetMap / Nominatim');
   }catch(e){
-    dd.innerHTML='<div class="ac-loading">Fehler – Verbindung prüfen.</div>';
+    dd.innerHTML='<div class="ac-loading">Fehler – Verbindung prüfen.</div>'+AC_FOOTER('');
   }
 }
 
@@ -555,8 +558,8 @@ function selectAc(idx){
   toast('📍 '+name+' übernommen!');
 }
 
-document.addEventListener('touchstart',e=>{if(!e.target.closest('#m-place'))document.getElementById('ac-drop')?.classList.remove('open');},{passive:true});
-document.addEventListener('click',e=>{if(!e.target.closest('#m-place'))document.getElementById('ac-drop')?.classList.remove('open');});
+document.addEventListener('touchstart',e=>{if(!e.target.closest('.ac-wrap'))closeAc();},{passive:true});
+document.addEventListener('click',e=>{if(!e.target.closest('.ac-wrap'))closeAc();});
 
 // CHIPS
 function initChips(id,multi=false){document.querySelectorAll(`#${id} .chip`).forEach(c=>{c.addEventListener('click',()=>{if(!multi)document.querySelectorAll(`#${id} .chip`).forEach(x=>x.classList.remove('on'));c.classList.toggle('on');});});}
